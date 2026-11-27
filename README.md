@@ -1,8 +1,8 @@
 # Gobble Dash: Turkey Run
 
-[![Make.fun](https://make.fun/bounty/turkey-run-game-01/badge.svg)](https://make.fun/bounty/turkey-run-game-01)
-[![Rank](https://make.fun/bounty/turkey-run-game-01/rank/RenaldiRenaldi/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01)
-[![Reward](https://make.fun/bounty/turkey-run-game-01/reward/RenaldiRenaldi/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01)
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/RenaldiRenaldi/turkey-run-game-01/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/RenaldiRenaldi/turkey-run-game-01/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 
 Run from the farmhouse to the forest gate. Jump fences, duck branches and flying knives, and grab corn on the way to freedom.
 
