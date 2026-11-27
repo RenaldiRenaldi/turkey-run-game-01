@@ -103,6 +103,40 @@ function featherShape(x, y, length, width, color, rotation = 0, glow = false) {
   ctx.restore();
 }
 
+function drawPickupFeather(x, y) {
+  const glow = ctx.createRadialGradient(x, y - 36, 2, x, y - 36, 54);
+  glow.addColorStop(0, "rgba(255,214,76,.5)");
+  glow.addColorStop(1, "rgba(255,214,76,0)");
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.ellipse(x, y - 36, 54, 54, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.save(); ctx.translate(x, y - 12); ctx.rotate(-0.42);
+  ctx.shadowColor = "#ffd84d"; ctx.shadowBlur = 18;
+  ctx.fillStyle = "#f5c53e"; ctx.strokeStyle = "#ffe778"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, 11);
+  ctx.bezierCurveTo(-3, 0, -12, -10, -20, -17);
+  ctx.lineTo(-12, -20); ctx.lineTo(-29, -29); ctx.lineTo(-17, -31);
+  ctx.lineTo(-31, -41); ctx.lineTo(-19, -43); ctx.lineTo(-27, -54);
+  ctx.lineTo(-15, -52); ctx.lineTo(-17, -67); ctx.lineTo(-6, -59);
+  ctx.lineTo(0, -82); ctx.lineTo(7, -60); ctx.lineTo(18, -69);
+  ctx.lineTo(17, -54); ctx.lineTo(29, -57); ctx.lineTo(21, -44);
+  ctx.lineTo(32, -41); ctx.lineTo(19, -32); ctx.lineTo(29, -29);
+  ctx.lineTo(12, -18); ctx.bezierCurveTo(5, -8, 3, 3, 0, 11);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  for (let i = 0; i < 8; i++) {
+    const rowY = -12 - i * 8;
+    const reach = 6 + Math.sin((i / 7) * Math.PI) * 17;
+    line(0, rowY, -reach, rowY - 5, "#fff2a0", 2);
+    line(0, rowY, reach, rowY - 5, "#fff2a0", 2);
+    line(0, rowY + 2, -reach * 0.72, rowY - 1, "rgba(166,107,17,.78)", 1.2);
+    line(0, rowY + 2, reach * 0.72, rowY - 1, "rgba(166,107,17,.78)", 1.2);
+  }
+  line(0, 12, 0, -79, "#8f621b", 3);
+  line(1, 9, 1, -75, "#fff5b8", 1.3);
+  ctx.restore();
+}
+
 export function drawTurkey(x, feet, jumping = false, sliding = false, scale = 1.24, runTime = 0, lean = 0) {
   const bob = jumping ? 0 : Math.sin(runTime * 15) * 2;
   ctx.save(); ctx.translate(x, feet + bob); ctx.rotate(lean + Math.sin(runTime * 7) * 0.025); ctx.scale(scale, scale);
@@ -219,7 +253,7 @@ function drawObject(object, x, flame = false) {
   if (object.type === "mud") { ellipse(x + 27, y - 3, 36, 10, "#543f3a"); ellipse(x + 20, y - 6, 12, 4, "#82705a"); }
   if (object.type === "branch") { line(x, y - 93, x + 118, y - 74, "#714936", 13); for (let i = 0; i < 4; i++) ellipse(x + 30 + i * 22, y - 97 + i * 4, 24, 10, "#397047"); }
   if (object.type === "corn") { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.34); ctx.fillStyle = "#f2c345"; ctx.beginPath(); ctx.ellipse(0, 0, 10, 19, 0, 0, Math.PI * 2); ctx.fill(); line(-4, 0, 4, 0, "#fff0a5", 2); line(-4, 15, -15, 24, "#5f9850", 4); ctx.restore(); }
-  if (object.type === "feather") featherShape(x, y - 12, 53, 22, "#ffd04b", -0.42, true);
+  if (object.type === "feather") drawPickupFeather(x, y);
   if (object.type === "oven") drawOven(x, y, flame);
 }
 
