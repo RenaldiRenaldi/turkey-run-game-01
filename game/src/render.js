@@ -18,8 +18,15 @@ function polygon(points, color) {
   ctx.fillStyle = color; ctx.beginPath(); points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill();
 }
 
-function sky(distance) {
+function mixColor(day, dusk, amount) {
+  const a = day.match(/[\da-f]{2}/gi).map((value) => parseInt(value, 16));
+  const b = dusk.match(/[\da-f]{2}/gi).map((value) => parseInt(value, 16));
+  return `rgb(${a.map((value, i) => Math.round(value + (b[i] - value) * amount)).join(",")})`;
+}
+
+function sky(distance, time = 0) {
   const dusk = Math.max(0, Math.min(1, (distance - 570) / 430));
+  const landDusk = Math.max(dusk, Math.max(0, Math.min(1, (distance - 500) / 320)));
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, dusk ? "#72527f" : "#73c9d4");
   grad.addColorStop(0.57, dusk ? "#e98a69" : "#ffe09a");
@@ -31,18 +38,22 @@ function sky(distance) {
     ellipse(x, 120 + i % 3 * 36, 42, 16, "rgba(255,255,255,.36)");
     ellipse(x + 29, 115 + i % 3 * 36, 35, 22, "rgba(255,255,255,.36)");
   }
-  polygon([[0, 407], [140, 291], [290, 403], [465, 279], [660, 416], [860, 300], [1060, 407], [1200, 278], [1280, 340], [1280, 570], [0, 570]], dusk ? "#8a6570" : "#91b785");
-  polygon([[0, 455], [180, 346], [370, 452], [570, 334], [770, 465], [960, 354], [1130, 452], [1280, 360], [1280, 579], [0, 579]], dusk ? "#65735d" : "#729d69");
+  polygon([[0, 407], [140, 291], [290, 403], [465, 279], [660, 416], [860, 300], [1060, 407], [1200, 278], [1280, 340], [1280, 570], [0, 570]], mixColor("#b8d0ce", "#927d92", dusk));
+  polygon([[0, 455], [180, 346], [370, 452], [570, 334], [770, 465], [960, 354], [1130, 452], [1280, 360], [1280, 579], [0, 579]], mixColor("#83a994", "#686c70", dusk));
   for (let i = 0; i < 18; i++) {
-    const x = ((i * 121 - distance * 8) % 1500 + 1500) % 1500 - 90;
-    tree(x, 414 + (i % 3) * 17, 0.55 + (i % 4) * 0.07, dusk ? "#526553" : "#54794c");
+    const x = ((i * 121 - distance * 4) % 1500 + 1500) % 1500 - 90;
+    tree(x, 414 + (i % 3) * 17, 0.4 + (i % 4) * 0.055, mixColor("#789c9b", "#665b70", landDusk));
   }
-  ctx.fillStyle = dusk ? "#4c6946" : "#6a9a51"; ctx.fillRect(0, FLOOR, W, H - FLOOR);
-  ctx.fillStyle = "#416345"; ctx.fillRect(0, FLOOR + 13, W, 10);
+  for (let i = 0; i < 13; i++) {
+    const x = ((i * 157 - distance * 8) % 1600 + 1600) % 1600 - 100;
+    tree(x, 510 + (i % 3) * 12, 0.64 + (i % 4) * 0.07, mixColor("#527a55", "#34443d", landDusk));
+  }
+  ctx.fillStyle = mixColor("#6a9a51", "#293832", landDusk); ctx.fillRect(0, FLOOR, W, H - FLOOR);
+  ctx.fillStyle = mixColor("#416345", "#242f2c", landDusk); ctx.fillRect(0, FLOOR + 13, W, 10);
   for (let i = 0; i < 27; i++) {
-    const x = ((i * 73 - distance * 15) % 1400 + 1400) % 1400 - 60;
-    line(x, FLOOR + 24, x - 12, FLOOR + 39, "#83a857", 3);
-    line(x + 20, FLOOR + 30, x + 28, FLOOR + 42, "#83a857", 3);
+    const x = ((i * 73 - distance * 15 - time * 190) % 1400 + 1400) % 1400 - 60;
+    line(x, FLOOR + 24, x - 12, FLOOR + 39, mixColor("#98bd60", "#687467", landDusk), 3);
+    line(x + 20, FLOOR + 30, x + 28, FLOOR + 42, mixColor("#83a857", "#59675f", landDusk), 3);
   }
   return dusk;
 }
@@ -54,48 +65,110 @@ function tree(x, y, scale, color) {
 }
 
 function farmhouse(x, y, barn = false) {
-  const width = barn ? 190 : 168;
-  ctx.fillStyle = barn ? "#a7493c" : "#f4e5bd"; ctx.fillRect(x, y - 110, width, 110);
-  polygon([[x - 17, y - 108], [x + width / 2, y - 200], [x + width + 17, y - 108]], barn ? "#6d302e" : "#925940");
+  const width = barn ? 242 : 216;
+  ctx.fillStyle = barn ? "#a7493c" : "#f4e5bd"; ctx.fillRect(x, y - 178, width, 178);
+  polygon([[x - 24, y - 176], [x + width / 2, y - 303], [x + width + 24, y - 176]], barn ? "#6d302e" : "#925940");
   for (let i = 0; i < 3; i++) {
-    ctx.fillStyle = barn ? "#f1c67c" : "#688b78"; ctx.fillRect(x + 20 + i * 43, y - 78, 25, 29);
-    ctx.strokeStyle = "#fff0cd"; ctx.lineWidth = 3; ctx.strokeRect(x + 20 + i * 43, y - 78, 25, 29);
+    ctx.fillStyle = barn ? "#f1c67c" : "#688b78"; ctx.fillRect(x + 26 + i * 57, y - 128, 34, 42);
+    ctx.strokeStyle = "#fff0cd"; ctx.lineWidth = 4; ctx.strokeRect(x + 26 + i * 57, y - 128, 34, 42);
   }
-  ctx.fillStyle = "#724534"; ctx.fillRect(x + width - 47, y - 68, 31, 68);
+  ctx.fillStyle = "#724534"; ctx.fillRect(x + width - 60, y - 98, 41, 98);
   if (!barn) {
-    ellipse(x + width + 12, y - 25, 57, 36, "rgba(255,108,35,.27)");
-    ctx.fillStyle = "#ff9737"; ctx.fillRect(x + width - 42, y - 39, 23, 39);
-    polygon([[x + width - 30, y - 39], [x + width - 44, y - 70], [x + width - 32, y - 90], [x + width - 20, y - 60], [x + width - 18, y - 39]], "#ef5b31");
+    ctx.fillStyle = "#684635"; ctx.fillRect(x + 34, y - 220, 28, 75);
+    ctx.fillStyle = "#a45b44"; ctx.fillRect(x + 27, y - 228, 42, 12);
+    ellipse(x + width - 38, y - 11, 76, 43, "rgba(255,108,35,.32)");
+    ctx.fillStyle = "#ff9737"; ctx.fillRect(x + width - 57, y - 58, 38, 58);
+    polygon([[x + width - 39, y - 56], [x + width - 59, y - 95], [x + width - 43, y - 126], [x + width - 24, y - 86], [x + width - 19, y - 56]], "#ef5b31");
   }
 }
 
-export function drawTurkey(x, feet, jumping = false, sliding = false, scale = 1) {
-  ctx.save(); ctx.translate(x, feet); ctx.scale(scale, scale);
-  const bodyY = sliding ? -34 : -60;
-  for (let i = 0; i < 5; i++) {
-    ctx.save(); ctx.translate(-31 - i * 5, bodyY + 13); ctx.rotate((-0.78 + i * 0.32));
-    ellipse(0, -22, 15, 34, ["#d88436", "#e6a446", "#f0c45c", "#cf6940", "#a94736"][i]); ctx.restore();
+function featherShape(x, y, length, width, color, rotation = 0, glow = false) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rotation);
+  if (glow) { ctx.shadowColor = "#ffd456"; ctx.shadowBlur = 18; }
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-width * 0.1, -length * 0.2, -width * 0.72, -length * 0.38, -width * 0.48, -length * 0.67);
+  ctx.bezierCurveTo(-width * 0.3, -length * 0.88, -width * 0.05, -length, 0, -length);
+  ctx.bezierCurveTo(width * 0.18, -length * 0.83, width * 0.68, -length * 0.57, width * 0.48, -length * 0.35);
+  ctx.bezierCurveTo(width * 0.32, -length * 0.16, width * 0.1, -length * 0.08, 0, 0);
+  ctx.closePath(); ctx.fill();
+  ctx.shadowBlur = 0;
+  line(0, 0, 0, -length * 0.94, "rgba(255,239,184,.86)", Math.max(1.5, width * 0.075));
+  for (let i = 1; i <= 4; i++) {
+    const yAt = -length * (0.16 + i * 0.14);
+    const span = width * (0.19 + Math.sin(i * 0.6) * 0.06);
+    line(0, yAt, -span, yAt - length * 0.075, "rgba(89,47,31,.35)", 1.5);
+    line(0, yAt, span, yAt - length * 0.06, "rgba(255,223,148,.45)", 1.5);
   }
-  ellipse(0, bodyY, 39, 33, "#8b4b2c");
-  ellipse(20, bodyY - 27, 20, 22, "#a75d32");
-  ellipse(26, bodyY - 31, 3.5, 3.5, "#fff8dc"); ellipse(27, bodyY - 31, 1.7, 1.7, "#292521");
-  polygon([[38, bodyY - 28], [57, bodyY - 22], [38, bodyY - 16]], "#e7a82f");
-  ellipse(40, bodyY - 7, 6, 11, "#c8433a");
-  line(-9, bodyY + 25, -14, sliding ? 0 : 0, "#e2a633", 4);
-  line(13, bodyY + 26, 17, sliding ? 0 : 0, "#e2a633", 4);
-  if (!jumping) { line(-14, 0, -27, 0, "#e2a633", 4); line(17, 0, 5, 0, "#e2a633", 4); }
   ctx.restore();
 }
 
-function drawFarmer(x, feet, knife = false, caught = false) {
-  const s = caught ? 1.12 : 0.86;
+export function drawTurkey(x, feet, jumping = false, sliding = false, scale = 1.24, runTime = 0, lean = 0) {
+  const bob = jumping ? 0 : Math.sin(runTime * 15) * 2;
+  ctx.save(); ctx.translate(x, feet + bob); ctx.rotate(lean + Math.sin(runTime * 7) * 0.025); ctx.scale(scale, scale);
+  const bodyY = sliding ? -43 : -58;
+  const tailColors = ["#a84e35", "#ce713b", "#e39b3c", "#efbd50", "#d47b3d", "#b85236", "#873f31"];
+  for (let i = 0; i < 7; i++) featherShape(-33, bodyY + 15, 60 + (i % 2) * 8, 21, tailColors[i], -1.12 + i * 0.31);
+
+  ellipse(0, bodyY, 47, 38, "#82452c");
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, bodyY, 46, 37, 0, 0, Math.PI * 2); ctx.clip();
+  const plumage = ["#a25a32", "#b96a36", "#8f4a2d", "#c17a3d"];
+  for (let row = 0; row < 4; row++) {
+    const count = row % 2 ? 5 : 4;
+    for (let col = 0; col < count; col++) {
+      const px = -34 + col * (68 / (count - 1)) + (row % 2) * 5;
+      const py = bodyY - 27 + row * 15;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(-0.36);
+      ellipse(0, 0, 9, 12, plumage[(row + col) % plumage.length]);
+      line(0, -8, 1, 7, "rgba(255,220,164,.38)", 1.5); ctx.restore();
+    }
+  }
+  ctx.restore();
+
+  ctx.save(); ctx.translate(-5, bodyY - 3); ctx.rotate(-0.34);
+  ellipse(0, 0, 30, 18, "#703c2a");
+  for (let i = 0; i < 5; i++) featherShape(-22 + i * 10, 7, 29, 11, ["#bd713c", "#d18b45", "#9f552e"][i % 3], -0.18 + i * 0.12);
+  ctx.restore();
+
+  ellipse(25, bodyY - 34, 23, 25, "#a85a31");
+  ellipse(34, bodyY - 42, 8, 9, "#fff8e6"); ellipse(36, bodyY - 42, 4, 5, "#292521");
+  ellipse(37, bodyY - 44, 1.8, 2, "#ffffff");
+  ctx.fillStyle = "#e9a735"; ctx.beginPath(); ctx.moveTo(45, bodyY - 36);
+  ctx.quadraticCurveTo(58, bodyY - 39, 68, bodyY - 31); ctx.quadraticCurveTo(59, bodyY - 22, 46, bodyY - 25);
+  ctx.quadraticCurveTo(54, bodyY - 29, 45, bodyY - 36); ctx.fill();
+  ellipse(53, bodyY - 32, 1.5, 1.5, "#7b4a27");
+  ctx.fillStyle = "#bf3832"; ctx.beginPath(); ctx.moveTo(33, bodyY - 17);
+  ctx.bezierCurveTo(48, bodyY - 16, 49, bodyY - 3, 41, bodyY + 3);
+  ctx.bezierCurveTo(39, bodyY + 13, 28, bodyY + 16, 27, bodyY + 7);
+  ctx.bezierCurveTo(24, bodyY, 32, bodyY - 4, 33, bodyY - 17); ctx.fill();
+
+  const legColor = "#d79a31";
+  for (const side of [-1, 1]) {
+    const hipX = side * 16;
+    line(hipX, bodyY + 26, hipX + side * 3, -16, legColor, 6);
+    line(hipX + side * 3, -16, hipX + side * 1, -3, legColor, 5);
+    line(hipX + side, -3, hipX - 11, 0, legColor, 5);
+    line(hipX - 11, 0, hipX - 20, 0, legColor, 4);
+    line(hipX - 9, 0, hipX - 12, -5, legColor, 3);
+    line(hipX - 8, 0, hipX - 6, -5, legColor, 3);
+  }
+  ctx.restore();
+}
+
+function drawFarmer(x, feet, knife = false, caught = false, runTime = 0, scaleFactor = 0.9) {
+  const s = scaleFactor;
   ctx.save(); ctx.translate(x, feet); ctx.scale(s, s);
-  ellipse(0, -66, 17, 19, "#d89b62");
-  ctx.fillStyle = "#4c4134"; ctx.fillRect(-19, -86, 39, 10);
-  ctx.fillStyle = "#50735a"; ctx.fillRect(-24, -48, 47, 42);
-  line(-15, -10, -22, 0, "#403b32", 8); line(14, -10, 23, 0, "#403b32", 8);
-  line(19, -43, 35, -62, "#d89b62", 7);
-  if (knife) { line(35, -64, 48, -97, "#dce8e6", 5); line(33, -63, 41, -61, "#704335", 5); }
+  const stride = Math.sin(runTime * 14) * 8;
+  ellipse(0, -137, 22, 24, "#d89b62");
+  ctx.fillStyle = "#4c4134"; ctx.fillRect(-27, -169, 54, 14);
+  polygon([[-21, -170], [-12, -187], [15, -184], [27, -169]], "#594332");
+  ctx.fillStyle = "#50735a"; ctx.fillRect(-31, -112, 62, 66);
+  ctx.fillStyle = "#e4cc94"; ctx.fillRect(-31, -112, 62, 10);
+  line(-18, -46, -25 + stride, -2, "#403b32", 11); line(18, -46, 26 - stride, -2, "#403b32", 11);
+  line(-25 + stride, -2, -39 + stride, 0, "#5d4938", 9); line(26 - stride, -2, 40 - stride, 0, "#5d4938", 9);
+  line(28, -105, 45, -137, "#d89b62", 10);
+  line(-28, -104, -44, -84, "#d89b62", 9);
+  if (knife) { line(45, -137, 62, -172, "#674334", 8); line(60, -174, 76, -208, "#dce8e6", 8); line(57, -178, 66, -174, "#b9c5c0", 2); }
   ctx.restore();
 }
 
@@ -107,13 +180,35 @@ function drawFence(x, y) {
 }
 
 function drawOven(x, y, flame) {
-  ctx.fillStyle = "rgba(255,102,27,.24)"; ctx.beginPath(); ctx.ellipse(x + 72, y - 16, 130, 64, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#bd543a"; ctx.fillRect(x, y - 102, 96, 102);
-  ctx.fillStyle = "#793d36"; ctx.fillRect(x + 17, y - 66, 62, 62);
-  ctx.strokeStyle = "#efba77"; ctx.lineWidth = 5; ctx.strokeRect(x + 17, y - 66, 62, 62);
+  ctx.fillStyle = "rgba(255,92,29,.32)"; ctx.beginPath(); ctx.ellipse(x + 72, y - 8, 140, 58, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#683f38"; ctx.fillRect(x + 20, y - 166, 34, 64);
+  ctx.fillStyle = "#a94e3a"; ctx.fillRect(x + 13, y - 174, 48, 12);
+  ctx.fillStyle = "rgba(92,87,83,.42)";
+  ellipse(x + 34, y - 188, 13, 10, "rgba(92,87,83,.42)");
+  ellipse(x + 43, y - 204, 17, 12, "rgba(92,87,83,.32)");
+  ellipse(x + 29, y - 220, 12, 9, "rgba(92,87,83,.22)");
+  ctx.fillStyle = "#a44434"; ctx.fillRect(x, y - 112, 116, 112);
+  ctx.strokeStyle = "#d98250"; ctx.lineWidth = 3;
+  for (let row = 0; row < 5; row++) {
+    const yy = y - 94 + row * 21; line(x + 3, yy, x + 112, yy, "#d98250", 2);
+    line(x + (row % 2 ? 26 : 55), yy - 18, x + (row % 2 ? 26 : 55), yy, "#d98250", 2);
+    line(x + (row % 2 ? 81 : 105), yy, x + (row % 2 ? 81 : 105), yy + 18, "#d98250", 2);
+  }
+  ctx.fillStyle = "#452f30"; ctx.beginPath(); ctx.moveTo(x + 20, y); ctx.lineTo(x + 20, y - 53);
+  ctx.arcTo(x + 20, y - 98, x + 58, y - 98, 38); ctx.arcTo(x + 96, y - 98, x + 96, y - 53, 38);
+  ctx.lineTo(x + 96, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#f36b2f"; ctx.beginPath(); ctx.moveTo(x + 28, y - 4);
+  ctx.lineTo(x + 33, y - 37); ctx.lineTo(x + 46, y - 22); ctx.lineTo(x + 58, y - 70);
+  ctx.lineTo(x + 70, y - 28); ctx.lineTo(x + 83, y - 48); ctx.lineTo(x + 89, y - 4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#ffd35d"; ctx.beginPath(); ctx.moveTo(x + 39, y - 3);
+  ctx.lineTo(x + 48, y - 31); ctx.lineTo(x + 58, y - 18); ctx.lineTo(x + 69, y - 48);
+  ctx.lineTo(x + 78, y - 7); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#eeb982"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x + 16, y - 1); ctx.lineTo(x + 16, y - 53); ctx.arcTo(x + 16, y - 102, x + 58, y - 102, 42); ctx.arcTo(x + 100, y - 102, x + 100, y - 53, 42); ctx.lineTo(x + 100, y - 1); ctx.stroke();
   if (flame) {
-    polygon([[x + 93, y - 48], [x + 163, y - 72], [x + 241, y - 41], [x + 318, y - 68], [x + 395, y - 43], [x + 318, y - 15], [x + 235, y - 33], [x + 160, y - 12], [x + 93, y - 24]], "#ed572b");
-    polygon([[x + 93, y - 42], [x + 174, y - 53], [x + 249, y - 35], [x + 332, y - 51], [x + 394, y - 43], [x + 320, y - 29], [x + 244, y - 36], [x + 165, y - 25], [x + 93, y - 30]], "#ffd05a");
+    for (let i = 0; i < 4; i++) {
+      const sy = y - 37 + i * 12;
+      polygon([[x + 113, sy], [x + 155, sy - 18], [x + 185, sy - 3], [x + 215, sy - 22], [x + 260, sy], [x + 216, sy + 16], [x + 183, sy + 3], [x + 152, sy + 20], [x + 113, sy + 8]], i % 2 ? "#ffd05a" : "#ed572b");
+    }
   }
 }
 
@@ -124,7 +219,7 @@ function drawObject(object, x, flame = false) {
   if (object.type === "mud") { ellipse(x + 27, y - 3, 36, 10, "#543f3a"); ellipse(x + 20, y - 6, 12, 4, "#82705a"); }
   if (object.type === "branch") { line(x, y - 93, x + 118, y - 74, "#714936", 13); for (let i = 0; i < 4; i++) ellipse(x + 30 + i * 22, y - 97 + i * 4, 24, 10, "#397047"); }
   if (object.type === "corn") { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.34); ctx.fillStyle = "#f2c345"; ctx.beginPath(); ctx.ellipse(0, 0, 10, 19, 0, 0, Math.PI * 2); ctx.fill(); line(-4, 0, 4, 0, "#fff0a5", 2); line(-4, 15, -15, 24, "#5f9850", 4); ctx.restore(); }
-  if (object.type === "feather") { ctx.save(); ctx.translate(x, y - 38); ctx.rotate(-0.5); ellipse(0, 0, 9, 24, "#ffe77c"); line(0, -17, 0, 18, "#fff7c9", 2); ctx.restore(); }
+  if (object.type === "feather") featherShape(x, y - 12, 53, 22, "#ffd04b", -0.42, true);
   if (object.type === "oven") drawOven(x, y, flame);
 }
 
@@ -152,21 +247,15 @@ function hud(state, dusk) {
 
 function drawKnife(x, y, angle) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
-  line(-14, 0, 8, 0, "#674334", 7); polygon([[7, -4], [31, 0], [7, 4]], "#eef0df"); ctx.restore();
+  line(-22, 0, 4, 0, "#633e2d", 9); line(-14, -3, -14, 3, "#ba8a57", 2);
+  polygon([[2, -7], [35, 0], [2, 7]], "#d9e3e0"); line(5, -2, 29, 0, "#ffffff", 2); ctx.restore();
 }
 
 function titleScreen(distance, best) {
-  sky(distance); farmhouse(827, FLOOR, true); farmhouse(1020, FLOOR);
+  sky(distance); farmhouse(817, FLOOR, true); farmhouse(1050, FLOOR);
   ctx.fillStyle = "rgba(47,43,39,.16)"; ctx.fillRect(0, 0, W, H);
-  ellipse(619, 407, 181, 151, "#8b4b2c");
-  for (let i = 0; i < 7; i++) {
-    ctx.save(); ctx.translate(500 + i * 25, 402); ctx.rotate(-0.86 + i * 0.29);
-    ellipse(0, -57, 23, 70, ["#bb5238", "#d47c38", "#e9ab42", "#f3cf68", "#d48b3d", "#a94a36", "#8b4232"][i]); ctx.restore();
-  }
-  ellipse(640, 378, 119, 112, "#95502e"); ellipse(688, 289, 56, 61, "#ad6235");
-  ellipse(705, 276, 8, 8, "white"); ellipse(707, 277, 4, 4, "#272320");
-  polygon([[736, 292], [793, 304], [738, 313]], "#ecad39"); ellipse(738, 329, 13, 26, "#cb4039");
-  drawFarmer(372, 525, true);
+  drawFarmer(365, 542, true);
+  drawTurkey(625, 542, false, false, 1.24);
   label("THANKSGIVING MORNING", 640, 89, 16, "#583f33", "center", 800);
   label("GOBBLE DASH", 640, 161, 58, "#342c27", "center", 950);
   label("TURKEY RUN", 640, 198, 23, "#a64637", "center", 850);
@@ -179,32 +268,62 @@ function titleScreen(distance, best) {
 }
 
 function endScreen(state, escaped, dusk) {
-  sky(state.distance); farmhouse(1020, FLOOR);
+  sky(state.distance, state.time);
+  if (!escaped) farmhouse(1020, FLOOR);
   for (let i = 0; i < 42; i++) {
     const x = (rnd(i + 2) * W + Math.sin(state.time * 2 + i) * 50) % W;
     const y = (rnd(i + 72) * 410 + state.time * (26 + i % 19)) % 450;
-    ellipse(x, y, 5, 9, i % 2 ? "#e6a943" : "#b44c3c");
+    if (x < 900) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(i + state.time) * 0.5);
+      ellipse(0, 0, 6, 3.5, i % 2 ? "#e6a943" : "#b44c3c");
+      line(-4, 0, 4, 0, "rgba(255,235,180,.75)", 1); ctx.restore();
+    }
   }
   if (escaped) {
-    ctx.fillStyle = "#375945"; ctx.fillRect(954, 309, 234, 257);
-    ctx.fillStyle = "#f5d072"; ctx.fillRect(985, 340, 171, 226);
-    label("FOREST GATE", 1070, 390, 14, "#fff3d4", "center");
-    drawTurkey(830, FLOOR, false, false, 1.55);
+    drawForestGate();
+    drawTurkey(1078, FLOOR, false, false, 1.24, state.time, -0.04);
   } else {
-    drawFarmer(778, FLOOR, true, true); drawTurkey(850, FLOOR, false, true, 1.2);
+    drawFarmer(770, FLOOR, true, true); drawTurkey(920, FLOOR, false, true, 1.24);
   }
-  ctx.fillStyle = "rgba(41,37,39,.79)"; ctx.fillRect(247, 110, 786, 254);
-  ctx.strokeStyle = escaped ? "#f1cc70" : "#ef9b57"; ctx.lineWidth = 4; ctx.strokeRect(247, 110, 786, 254);
-  label(escaped ? "ESCAPED!" : "CAUGHT", 640, 188, 56, "#fff0c5", "center", 950);
-  label(escaped ? "FREE!  Happy Thanksgiving" : "Thanksgiving dinner...", 640, 237, 25, "#ffcf71", "center", 800);
-  label(`SCORE  ${state.score}     DISTANCE  ${Math.floor(state.distance)}m`, 640, 288, 21, "#fff5df", "center", 750);
-  label("PRESS R TO RUN AGAIN", 640, 336, 17, "#ffffff", "center", 800);
+  const panel = escaped ? { x: 205, width: 710, center: 560 } : { x: 247, width: 786, center: 640 };
+  ctx.fillStyle = "rgba(41,37,39,.83)"; ctx.fillRect(panel.x, 110, panel.width, 254);
+  ctx.strokeStyle = escaped ? "#f1cc70" : "#ef9b57"; ctx.lineWidth = 4; ctx.strokeRect(panel.x, 110, panel.width, 254);
+  label(escaped ? "ESCAPED!" : "CAUGHT", panel.center, 188, 56, "#fff0c5", "center", 950);
+  label(escaped ? "FREE!  Happy Thanksgiving" : "Thanksgiving dinner...", panel.center, 237, 25, "#ffcf71", "center", 800);
+  label(`SCORE  ${state.score}     DISTANCE  ${Math.floor(state.distance)}m`, panel.center, 288, 21, "#fff5df", "center", 750);
+  label("PRESS R TO RUN AGAIN", panel.center, 336, 17, "#ffffff", "center", 800);
+}
+
+function drawForestGate() {
+  for (let i = 0; i < 14; i++) {
+    const x = 850 + i * 34;
+    const scale = 0.76 + (i % 4) * 0.08;
+    tree(x, 555, scale, i % 2 ? "#31503d" : "#3a5a42");
+  }
+  for (let i = 0; i < 5; i++) {
+    tree(970 + i * 48, 482 - (i % 2) * 18, 0.48, "#537251");
+  }
+  ctx.fillStyle = "#71482f"; ctx.fillRect(0, 448, 942, 11); ctx.fillRect(0, 501, 942, 11);
+  ctx.fillRect(1212, 448, 68, 11); ctx.fillRect(1212, 501, 68, 11);
+  for (let x = 22; x < 932; x += 58) { ctx.fillRect(x, 432, 10, 83); }
+  for (let x = 1220; x < 1280; x += 48) { ctx.fillRect(x, 432, 10, 83); }
+  ctx.fillStyle = "#774a2e"; ctx.fillRect(930, 350, 25, 216); ctx.fillRect(1200, 350, 25, 216);
+  ctx.strokeStyle = "#805232"; ctx.lineWidth = 30; ctx.lineCap = "square";
+  ctx.beginPath(); ctx.moveTo(943, 363); ctx.quadraticCurveTo(1077, 270, 1212, 363); ctx.stroke();
+  ctx.strokeStyle = "#bd8a51"; ctx.lineWidth = 5;
+  line(936, 367, 936, 554, "#bd8a51", 4); line(1218, 367, 1218, 554, "#bd8a51", 4);
+  ctx.beginPath(); ctx.moveTo(943, 351); ctx.quadraticCurveTo(1077, 259, 1212, 351); ctx.stroke();
+  for (const x of [942, 1212]) {
+    ctx.fillStyle = "#bd8a51"; ctx.fillRect(x - 5, 370, 35, 9); ctx.fillRect(x - 5, 534, 35, 9);
+    for (let y = 392; y < 525; y += 39) line(x + 4, y, x + 20, y + 10, "#9a6941", 2);
+  }
+  label("FOREST GATE", 1077, 345, 14, "#fff0c5", "center", 850);
 }
 
 export function render(state, world, mode, best) {
   if (mode === "title") { titleScreen(state.distance, best); return; }
   if (mode === "escaped" || mode === "caught") { endScreen(state, mode === "escaped", state.distance > 570); return; }
-  const dusk = sky(state.distance);
+  const dusk = sky(state.distance, state.time);
   const scroll = state.distance * 11;
   const houseX = ((780 - scroll * 0.35) % 1700 + 1700) % 1700 - 180;
   farmhouse(houseX, FLOOR, true);
@@ -217,10 +336,19 @@ export function render(state, world, mode, best) {
     if (x > -450 && x < 1450) drawObject(object, x, object.type === "oven" && (object.staged || state.oven || Math.sin(state.time * 4 + object.distance) > 0.05));
   }
   for (const knife of world.knives) drawKnife(342 + (knife.distance - state.distance) * 11, knife.y, knife.angle);
+  ctx.save(); ctx.globalAlpha = 0.42;
+  for (let i = 0; i < 8; i++) {
+    const x = ((i * 37 - state.time * (310 + state.speed * 8)) % 205 + 205) % 205;
+    const y = 250 + i * 35;
+    line(x, y, x - 34 - (i % 3) * 16, y, i % 2 ? "#fff1d0" : "#f7ce96", 2);
+  }
+  ctx.restore();
   const slide = state.sliding;
-  drawFarmer(342 - Math.min(190, state.gap * 8), FLOOR, Math.floor(state.time * 5) % 2 === 0);
+  const farmerX = 100 + (14 - state.gap) * 8;
+  const farmerScale = 0.9 + (14 - state.gap) * 0.015;
+  drawFarmer(farmerX, FLOOR, Math.floor(state.time * 5) % 2 === 0, false, state.time, farmerScale);
   const feet = FLOOR - state.jumpHeight;
-  drawTurkey(342, feet, state.jumpHeight > 2, slide);
+  drawTurkey(342, feet, state.jumpHeight > 2, slide, 1.24, state.time, -0.08);
   if (dusk) {
     for (let i = 0; i < 35; i++) {
       const x = rnd(i + 35) * W;

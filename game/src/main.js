@@ -12,6 +12,11 @@ const seed = Number(new URLSearchParams(location.search).get("seed") || 1);
 let world = createWorld(seed);
 if (forced?.mode === "running" && forced.distance === 320) {
   world.objects.push({ type: "oven", distance: 365, y: FLOOR, hit: false, staged: true });
+  world.objects.push({ type: "feather", distance: 350, y: FLOOR, hit: false, staged: true });
+}
+if (forced?.mode === "running" && forced.distance === 780) {
+  world.objects = world.objects.filter((object) => !(object.type === "oven" && object.distance === 760));
+  world.objects.push({ type: "oven", distance: 790, y: FLOOR, hit: false, staged: true });
 }
 let mode = forced?.mode ?? "title";
 let best = Number(localStorage.getItem("gobble-best") || 0);
